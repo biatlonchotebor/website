@@ -1,0 +1,115 @@
+.points-calculator {
+  max-width: 40rem;
+}
+
+.points-calculator__form {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #d5d9de;
+  border-radius: .4rem;
+  background: #f7f8fa;
+  color: #24292f;
+}
+
+.points-calculator__times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.points-calculator__form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: .3rem;
+}
+
+.points-calculator__form input,
+.points-calculator__form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 .4rem;
+  min-height: 2.6rem;
+  padding: .5rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1px solid #aeb8c2;
+  border-radius: .25rem;
+  background: #fff;
+  color: #24292f;
+}
+
+.points-calculator__form [aria-invalid="true"] {
+  border-color: #a51d2d;
+}
+
+.points-calculator__form input:focus-visible,
+.points-calculator__form select:focus-visible,
+.points-calculator__details summary:focus-visible {
+  outline: 2px solid #2563a6;
+  outline-offset: 2px;
+}
+
+.points-calculator__help {
+  font-size: .85em;
+  color: #505b66;
+}
+
+.points-calculator__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: .25rem;
+  border-top: 1px solid #d5d9de;
+  padding-top: .9rem;
+}
+
+.points-calculator__score {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: #245c41;
+}
+
+.points-calculator__error {
+  font-size: .85em;
+  color: #a51d2d;
+}
+
+.points-calculator__error:empty,
+.points-calculator__result .points-calculator__help:empty {
+  display: none;
+}
+
+.points-calculator__details {
+  margin-top: 1rem;
+}
+
+.points-calculator__details summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: .5rem;
+}
+
+.points-calculator__table-wrap {
+  overflow-x: auto;
+}
+
+.points-calculator__table-wrap table {
+  width: 100%;
+}
+
+.points-calculator__table-wrap caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: .4rem;
+}
+
+@media (max-width: 420px) {
+  .points-calculator__times {
+    grid-template-columns: 1fr;
+    gap: .5rem;
+  }
+}

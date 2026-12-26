@@ -1,0 +1,82 @@
+<link rel="stylesheet" href="{{ '/assets/css/kalkulacka.css' | relative_url }}">
+
+<div class="points-calculator" id="biathlon-calculator">
+  <p>Spočítejte body za individuální závod Českého poháru v zimním i letním biatlonu.</p>
+  <form class="points-calculator__form">
+    <div class="points-calculator__times">
+      <div>
+        <label for="points-winner">Čas vítěze</label>
+        <input id="points-winner" name="winner" type="text" placeholder="20:00,0"
+               autocomplete="off" spellcheck="false" aria-describedby="points-time-help">
+      </div>
+      <div>
+        <label for="points-racer">Čas závodníka</label>
+        <input id="points-racer" name="racer" type="text" placeholder="22:30,0"
+               autocomplete="off" spellcheck="false" aria-describedby="points-time-help">
+      </div>
+    </div>
+    <p id="points-time-help" class="points-calculator__help">
+      Formát mm:ss, případně h:mm:ss; desetinná čárka nebo tečka je volitelná.
+      Při zahraniční účasti zadejte čas nejlepšího českého závodníka v kategorii.
+    </p>
+
+    <label for="points-coefficient">Výkonnostní koeficient (VK)</label>
+    <select id="points-coefficient" name="coefficient">
+      <option value="1">1,00 – MČR / celostátní ČP</option>
+      <option value="0.95">0,95 – zvláštní režim M/W17–19</option>
+      <option value="0.91">0,91 – regionální: 4+ s I. VT</option>
+      <option value="0.87">0,87 – regionální: 4+ s II. VT nebo 2–3 s I. VT</option>
+      <option value="0.83">0,83 – regionální: 4+ s III. VT nebo 2–3 s II. VT</option>
+      <option value="0.78">0,78 – regionální: 4+ bez VT nebo 2–3 s III. VT</option>
+      <option value="0.74">0,74 – regionální: 2–3 bez VT</option>
+      <option value="0.69">0,69 – regionální: 1 bez VT</option>
+    </select>
+    <p class="points-calculator__help">
+      Vítěz může získat <span id="points-maximum">100</span> bodů.
+      <span id="points-coefficient-help">Platí pro MČR a celostátní ČP, s výjimkami uvedenými v nápovědě níže.</span>
+    </p>
+
+    <div class="points-calculator__result" role="status" aria-live="polite" aria-atomic="true">
+      <span>Výsledné body</span>
+      <output id="points-result" class="points-calculator__score" for="points-winner points-racer points-coefficient">—</output>
+      <span id="points-loss" class="points-calculator__help"></span>
+      <span id="points-error" class="points-calculator__error"></span>
+    </div>
+  </form>
+  <noscript>Pro výpočet je nutné povolit JavaScript.</noscript>
+
+  <details class="points-calculator__details">
+    <summary>Jak vybrat koeficient?</summary>
+    <p>Koeficient závisí na úrovni závodu. U regionálních závodů rozhoduje počet startujících v kategorii a nejvyšší zastoupená výkonnostní třída (VT).</p>
+    <div class="points-calculator__table-wrap">
+      <table>
+        <caption>Koeficienty regionálních závodů</caption>
+        <thead>
+          <tr><th scope="col">Nejvyšší VT</th><th scope="col">4 a více</th><th scope="col">2–3</th><th scope="col">1</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">I. VT</th><td>0,91</td><td>0,87</td><td>—</td></tr>
+          <tr><th scope="row">II. VT</th><td>0,87</td><td>0,83</td><td>—</td></tr>
+          <tr><th scope="row">III. VT</th><td>0,83</td><td>0,78</td><td>—</td></tr>
+          <tr><th scope="row">Bez VT</th><td>0,78</td><td>0,74</td><td>0,69</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>1,00:</strong> MČR a celostátní ČP; pokud v celostátním závodě nejsou klasifikováni alespoň tři závodníci, použije se regionální tabulka.</li>
+      <li><strong>0,95:</strong> při startu alespoň dvou závodníků kategorií M/W17–19 na mezinárodních závodech se tento koeficient použije pro celostátní i mezinárodní závody podle čl. 2.2.6.</li>
+    </ul>
+  </details>
+
+  <details class="points-calculator__details">
+    <summary>Jak se body počítají?</summary>
+    <p>Body = (2 − čas závodníka / čas vítěze) × 100 × VK. Oba časy musí být ve stejných jednotkách.</p>
+    <p>Například při čase vítěze 20:00 a čase závodníka 22:30 s VK 1,00 je výsledek 87,50 bodu.</p>
+    <p class="points-calculator__help">Kalkulačka zobrazuje orientační výsledek na dvě desetinná místa. Oficiální výsledek určuje výsledková listina.</p>
+  </details>
+  <p class="points-calculator__help">
+    Zdroj: <a href="https://www.biatlon.cz/wp-content/uploads/2026/11/Prilohy-F-nova-k-1.12.2026.pdf#page=6">Pravidla ČSB, příloha F (od 1. 12. 2026), čl. 2.2.2, 2.2.5 a 2.2.6</a>.
+  </p>
+</div>
+
+<script type="module" src="{{ '/assets/js/kalkulacka.js' | relative_url }}"></script>
