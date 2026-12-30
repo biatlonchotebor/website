@@ -2,6 +2,12 @@
 
 <div class="points-calculator" id="biathlon-calculator">
   <p>Spočítejte body za individuální závod Českého poháru v zimním i letním biatlonu.</p>
+  <p>
+    Zadejte čas vítěze a buď čas závodníka, nebo ztrátu. Druhé pole se dopočítá automaticky.
+    Formát mm:ss nebo h:mm:ss, s desetinnou čárkou či tečkou. Ztrátu lze zadat i s předponou + nebo v sekundách (např. 35,4).
+    Při zahraniční účasti se čas vítěze i ztráta musí vztahovat k nejlepšímu českému závodníkovi v kategorii.
+  </p>
+
   <form class="points-calculator__form">
     <label for="points-winner">Čas vítěze</label>
     <input id="points-winner" name="winner" type="text" placeholder="20:00,0"
@@ -19,12 +25,6 @@
                autocomplete="off" spellcheck="false" aria-describedby="points-time-help">
       </div>
     </div>
-    <p id="points-time-help" class="points-calculator__help">
-      Zadejte čas vítěze a buď čas závodníka, nebo ztrátu. Druhé pole se dopočítá automaticky.
-      Formát mm:ss nebo h:mm:ss, s desetinnou čárkou či tečkou. Ztrátu lze zadat i s předponou + nebo v sekundách (např. 35,4).
-      Při zahraniční účasti se čas vítěze i ztráta musí vztahovat k nejlepšímu českému závodníkovi v kategorii.
-    </p>
-
     <label for="points-coefficient">Výkonnostní koeficient (VK)</label>
     <select id="points-coefficient" name="coefficient">
       <option value="1">1,00 – MČR / celostátní ČP</option>
