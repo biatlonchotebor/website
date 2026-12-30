@@ -23,6 +23,24 @@ export function parseTime(value) {
   return Number.isFinite(result) ? result : NaN;
 }
 
+export function parseLoss(value) {
+  const normalized = value.trim().replace(/^\+\s*/, '');
+  if (/^\d+(?:[,.]\d{1,3})?$/.test(normalized)) {
+    const seconds = Number(normalized.replace(',', '.'));
+    return Number.isFinite(seconds) ? seconds : NaN;
+  }
+  return parseTime(normalized);
+}
+
+export function formatTime(seconds) {
+  // Use integer milliseconds so rounding cannot produce an invalid ":60".
+  const ms = Math.round(seconds * 1000);
+  const minutes = Math.floor(ms / 60000);
+  const wholeSeconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+  const fraction = String(ms % 1000).padStart(3, '0').replace(/0+$/, '') || '0';
+  return `${minutes}:${wholeSeconds},${fraction}`;
+}
+
 export function calculatePoints(winner, racer, vk = 1) {
   if (!Number.isFinite(winner) || winner <= 0 ||
       !Number.isFinite(racer) || racer < winner || !coefficients.has(vk)) {
@@ -37,16 +55,14 @@ const decimal = new Intl.NumberFormat('cs-CZ', {
 });
 
 function formatLoss(winner, racer) {
-  const tenths = Math.round((racer - winner) * 10);
-  const minutes = Math.floor(tenths / 600);
-  const seconds = ((tenths % 600) / 10).toFixed(1).replace('.', ',');
-  return `Ztráta: ${minutes} min ${seconds} s (${decimal.format((racer / winner - 1) * 100)} %)`;
+  return `Ztráta: ${formatTime(racer - winner)} (${decimal.format((racer / winner - 1) * 100)} %)`;
 }
 
-function initializeCalculator(root) {
+export function initializeCalculator(root) {
   const form = root.querySelector('form');
   const winnerInput = form.elements.winner;
   const racerInput = form.elements.racer;
+  const gapInput = form.elements.gap;
   const coefficientInput = form.elements.coefficient;
   const result = root.querySelector('#points-result');
   const loss = root.querySelector('#points-loss');
@@ -54,10 +70,17 @@ function initializeCalculator(root) {
   const maximum = root.querySelector('#points-maximum');
   const help = root.querySelector('#points-coefficient-help');
 
-  function update() {
+  // The most recently edited athlete field stays authoritative, even when
+  // the winner's time or the coefficient changes.
+  let source = gapInput.value.trim() && !racerInput.value.trim() ? gapInput : racerInput;
+
+  function update(event) {
+    if (event?.target === racerInput || event?.target === gapInput) {
+      source = event.target;
+    }
+    const derived = source === gapInput ? racerInput : gapInput;
     const vk = Number(coefficientInput.value);
     const winner = parseTime(winnerInput.value);
-    const racer = parseTime(racerInput.value);
     maximum.textContent = Math.round(vk * 100);
     help.textContent = coefficients.get(vk);
 
@@ -66,22 +89,47 @@ function initializeCalculator(root) {
     error.textContent = '';
     winnerInput.removeAttribute('aria-invalid');
     racerInput.removeAttribute('aria-invalid');
+    gapInput.removeAttribute('aria-invalid');
 
-    if (!winnerInput.value.trim() || !racerInput.value.trim()) return;
+    function invalidInput(input, message) {
+      derived.value = '';
+      if (input) input.setAttribute('aria-invalid', 'true');
+      error.textContent = message;
+    }
+
+    if (!winnerInput.value.trim() || !source.value.trim()) {
+      derived.value = '';
+      return;
+    }
     if (!Number.isFinite(winner) || winner <= 0) {
-      winnerInput.setAttribute('aria-invalid', 'true');
-      error.textContent = 'Zadejte platný, kladný čas vítěze.';
+      invalidInput(winnerInput, 'Zadejte platný, kladný čas vítěze.');
       return;
     }
-    if (!Number.isFinite(racer)) {
-      racerInput.setAttribute('aria-invalid', 'true');
-      error.textContent = 'Zadejte platný čas závodníka.';
-      return;
-    }
-    if (racer < winner) {
-      racerInput.setAttribute('aria-invalid', 'true');
-      error.textContent = 'Čas závodníka nesmí být kratší než čas vítěze.';
-      return;
+
+    let racer;
+    if (source === gapInput) {
+      const gap = parseLoss(gapInput.value);
+      if (!Number.isFinite(gap) || gap < 0) {
+        invalidInput(gapInput, 'Zadejte platnou nezápornou časovou ztrátu.');
+        return;
+      }
+      racer = winner + gap;
+      if (!Number.isFinite(racer)) {
+        invalidInput(gapInput, 'Zadaná ztráta je příliš velká.');
+        return;
+      }
+      racerInput.value = formatTime(racer);
+    } else {
+      racer = parseTime(racerInput.value);
+      if (!Number.isFinite(racer)) {
+        invalidInput(racerInput, 'Zadejte platný čas závodníka.');
+        return;
+      }
+      if (racer < winner) {
+        invalidInput(racerInput, 'Čas závodníka nesmí být kratší než čas vítěze.');
+        return;
+      }
+      gapInput.value = '+' + formatTime(racer - winner);
     }
 
     const points = calculatePoints(winner, racer, vk);
